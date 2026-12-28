@@ -1,0 +1,95 @@
+{
+  "pairs": 1000,
+  "threshold": 0.4,
+  "clean": {
+    "true_match_rate": 0.97,
+    "face_not_found_rate": 0.0,
+    "false_match_rate": 0.00020418651239241287
+  },
+  "conditions": [
+    {
+      "group": "Dark",
+      "level": "A quarter of the light",
+      "true_match_rate": 0.97,
+      "face_not_found_rate": 0.0,
+      "false_match_rate": 0.00016423098702547648
+    },
+    {
+      "group": "Dark",
+      "level": "1/16 of the light",
+      "true_match_rate": 0.943,
+      "face_not_found_rate": 0.0,
+      "false_match_rate": 0.00011283991474317553
+    },
+    {
+      "group": "Dark",
+      "level": "1/64 of the light",
+      "true_match_rate": 0.661,
+      "face_not_found_rate": 0.074,
+      "false_match_rate": 4.5042467019028586e-05
+    },
+    {
+      "group": "Blurry",
+      "level": "Slight",
+      "true_match_rate": 0.952,
+      "face_not_found_rate": 0.0,
+      "false_match_rate": 0.00017401320185669194
+    },
+    {
+      "group": "Blurry",
+      "level": "Strong",
+      "true_match_rate": 0.716,
+      "face_not_found_rate": 0.001,
+      "false_match_rate": 8.468532162009364e-05
+    },
+    {
+      "group": "Blurry",
+      "level": "Severe",
+      "true_match_rate": 0.03,
+      "face_not_found_rate": 0.036,
+      "false_match_rate": 9.137553445764265e-06
+    },
+    {
+      "group": "Small",
+      "level": "Face 48 pixels wide",
+      "true_match_rate": 0.969,
+      "face_not_found_rate": 0.0,
+      "false_match_rate": 0.0002066665105186365
+    },
+    {
+      "group": "Small",
+      "level": "Face 24 pixels wide",
+      "true_match_rate": 0.895,
+      "face_not_found_rate": 0.011,
+      "false_match_rate": 0.00015192647928139193
+    },
+    {
+      "group": "Small",
+      "level": "Face 16 pixels wide",
+      "true_match_rate": 0.448,
+      "face_not_found_rate": 0.302,
+      "false_match_rate": 0.00010425383064239564
+    },
+    {
+      "group": "Covered",
+      "level": "Eyes, like sunglasses",
+      "true_match_rate": 0.684,
+      "face_not_found_rate": 0.006,
+      "false_match_rate": 0.0001267352432824428
+    },
+    {
+      "group": "Covered",
+      "level": "Nose and mouth, like a mask",
+      "true_match_rate": 0.875,
+      "face_not_found_rate": 0.002,
+      "false_match_rate": 0.00016513222106565235
+    },
+    {
+      "group": "Covered",
+      "level": "One side of the face",
+      "true_match_rate": 0.507,
+      "face_not_found_rate": 0.185,
+      "false_match_rate": 0.00013110984141976713
+    }
+  ]
+}

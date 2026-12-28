@@ -1,0 +1,14 @@
+# Deploys the app on Render's free plan: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: face-recognition
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: CPU_THREADS # the free plan has a tenth of a CPU, so extra threads don't help
+        value: "1"

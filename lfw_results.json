@@ -1,0 +1,41 @@
+{
+  "pairs": 6000,
+  "images": 7701,
+  "images_without_detected_face": 0,
+  "accuracy_mean": 0.9934999999999998,
+  "accuracy_std": 0.003685557397916015,
+  "best_accuracy_threshold": 0.308,
+  "impostor_pairs": 29640749,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "true_match_rate": 0.992,
+      "false_match_rate": 0.007884787256894217,
+      "pair_accuracy": 0.992
+    },
+    {
+      "threshold": 0.363,
+      "true_match_rate": 0.9846666666666667,
+      "false_match_rate": 0.0008804770756636413,
+      "pair_accuracy": 0.992
+    },
+    {
+      "threshold": 0.4,
+      "true_match_rate": 0.9763333333333334,
+      "false_match_rate": 0.00019759959507096127,
+      "pair_accuracy": 0.988
+    },
+    {
+      "threshold": 0.45,
+      "true_match_rate": 0.953,
+      "false_match_rate": 2.162563435896981e-05,
+      "pair_accuracy": 0.9765
+    },
+    {
+      "threshold": 0.5,
+      "true_match_rate": 0.912,
+      "false_match_rate": 3.036360518420098e-06,
+      "pair_accuracy": 0.956
+    }
+  ]
+}

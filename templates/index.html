@@ -1,0 +1,187 @@
+{% macro stage(id, lead, photo_alt) -%}
+<div class="stage" id="{{ id }}-stage" data-state="start">
+        <video playsinline muted hidden></video>
+        <img alt="{{ photo_alt }}" hidden>
+        <canvas hidden></canvas>
+        <svg class="guide" viewBox="0 0 400 300" aria-hidden="true" hidden><ellipse cx="200" cy="146" rx="78" ry="104"/></svg>
+        <div class="start">
+          <svg class="figure" viewBox="0 0 160 150" aria-hidden="true">
+            <path d="M18 150c4-34 26-46 48-50V88h28v12c22 4 44 16 48 50z"/>
+            <ellipse cx="80" cy="56" rx="33" ry="42"/>
+            <g><circle cx="67" cy="50" r="3"/><circle cx="93" cy="50" r="3"/><circle cx="80" cy="63" r="3"/><circle cx="69" cy="76" r="3"/><circle cx="91" cy="76" r="3"/></g>
+          </svg>
+          <p class="lead">{{ lead }}</p>
+          <div class="problem" role="alert" hidden></div>
+          <div class="choices">
+            <button type="button" class="primary" data-do="camera">Use camera</button>
+            <button type="button" data-do="upload">Upload photo</button>
+          </div>
+          <p class="hint">You can also drop a photo here.</p>
+        </div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Recognition</title>
+  <meta name="description" content="Register a face, then recognize it from a webcam or a photo.">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/schibsted-grotesk.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body data-threshold="{{ threshold }}">
+<header>
+  <h1>Face Recognition</h1>
+  <div role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-register" aria-controls="register" aria-selected="true">Register</button>
+    <button role="tab" id="tab-recognize" aria-controls="recognize" aria-selected="false" tabindex="-1">Recognize</button>
+    <button role="tab" id="tab-about" aria-controls="about" aria-selected="false" tabindex="-1">How it works</button>
+  </div>
+</header>
+
+<main>
+  <section id="register" role="tabpanel" aria-labelledby="tab-register" class="columns">
+    <div>
+      {{ stage("register", "Add a clear photo of one person, facing the camera.", "Photo to register") }}
+      <div class="controls">
+        <button type="button" class="primary" id="register-capture" data-for="camera" hidden>Take photo</button>
+        <button type="button" data-for="camera" data-do="clear" hidden>Stop camera</button>
+        <button type="button" data-for="photo" data-do="clear" hidden>Use a different photo</button>
+      </div>
+    </div>
+    <div>
+      <form id="register-form">
+        <label for="name">Name</label>
+        <div class="field">
+          <input id="name" maxlength="{{ max_name_length }}" autocomplete="off" required>
+          <button class="primary" id="register-submit">Register</button>
+        </div>
+        <p class="message" id="register-message" role="status"></p>
+        <button type="button" id="go-recognize" hidden>Try recognizing them</button>
+      </form>
+      <h2>Registered people</h2>
+      <p class="quiet" id="people-empty">No one yet. Add a photo and a name to start.</p>
+      <ul id="people"></ul>
+      <p class="note">Only register people who agreed to it. Photos are never saved. Face data stays in the server's memory and is deleted after {{ session_minutes }} minutes without use.</p>
+    </div>
+  </section>
+
+  <section id="recognize" role="tabpanel" aria-labelledby="tab-recognize" class="columns" hidden>
+    <div>
+      {{ stage("recognize", "Show a face to find out who it is.", "Photo being checked") }}
+      <div class="controls">
+        <button type="button" data-for="camera" data-do="clear" hidden>Stop camera</button>
+        <button type="button" data-for="photo" data-do="upload" hidden>Upload another photo</button>
+        <button type="button" data-for="photo" data-do="clear" hidden>Clear</button>
+      </div>
+    </div>
+    <div>
+      <h2>Who is here</h2>
+      <p class="message" id="recognize-message" role="status">Faces will be listed here.</p>
+      <div id="nobody" class="callout">
+        <p>No one is registered yet, so every face will be Unknown.</p>
+        <button type="button" id="go-register">Register someone</button>
+      </div>
+      <ul id="faces"></ul>
+      <p class="note" id="print-note" hidden>The bars are the 128 numbers that describe a face: this face on top, the closest registered photo below. Solid bars agree and faded bars don't, so a good match is mostly solid.</p>
+    </div>
+  </section>
+
+  <section id="about" role="tabpanel" aria-labelledby="tab-about" class="about" hidden>
+    <div>
+      <h2>From photo to name</h2>
+      <ol>
+        <li><strong>Detect.</strong> YuNet, a small neural network, finds each face and marks the eyes, nose and mouth corners.</li>
+        <li><strong>Align.</strong> Those five points are used to rotate and scale the face to a standard 112 × 112 crop.</li>
+        <li><strong>Embed.</strong> A second network, SFace, turns the crop into 128 numbers. Photos of the same person give similar numbers.</li>
+        <li><strong>Compare.</strong> Cosine similarity measures how close those numbers are to each registered photo.</li>
+        <li><strong>Decide.</strong> At {{ '%.2f' % threshold }} or higher, the closest person is the match. Below it, the face is Unknown.</li>
+      </ol>
+      <h2>Limits</h2>
+      <ul>
+        <li>It can't tell a live face from a photo of one, so it isn't safe for locks or logins.</li>
+        <li>Blur, covered eyes, very dark photos and very small faces lower the accuracy. Side views weren't measured, and are likely to lower it too.</li>
+        <li>The test set is mostly well-lit news photos and doesn't represent all ages and ethnic groups equally. Results in real use can be worse.</li>
+      </ul>
+    </div>
+    {% if results %}
+    <div>
+      <h2>Measured accuracy</h2>
+      <p>On Labeled Faces in the Wild, a public test set, this system is <strong>{{ '%.2f' % (results.accuracy_mean * 100) }}%</strong> accurate at telling whether two photos show the same person ({{ '{:,}'.format(results.pairs) }} pairs, 10-fold test, with the threshold tuned for that task).</p>
+      <p>This app uses a stricter threshold, because a stranger is compared with every registered person and each comparison is a chance for a mistake. Stricter means fewer strangers accepted, but more real matches missed:</p>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col">Threshold</th><th scope="col">Real matches accepted</th><th scope="col">Strangers accepted</th></tr></thead>
+        <tbody>
+        {% for row in results.thresholds %}
+          <tr{% if row.threshold == threshold %} class="current"{% endif %}>
+            <td>{{ '%.3f' % row.threshold }}{% if row.threshold == threshold %} (used here){% endif %}</td>
+            <td>{{ '%.2f' % (row.true_match_rate * 100) }}%</td>
+            <td>{% if row.false_match_rate < 0.00001 %}under 0.001%{% else %}{{ '%.3f' % (row.false_match_rate * 100) }}%{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+    {% endif %}
+    {% if robustness %}
+    <div class="wide">
+      <h2>When the photo is poor</h2>
+      <p>{{ '{:,}'.format(robustness.pairs) }} pairs from the same test set were checked again. The registered photo stayed clean, and the new photo was damaged on purpose. With clean photos, {{ '%.0f' % (robustness.clean.true_match_rate * 100) }}% were recognized, shown by the dashed line.</p>
+      <p><strong>Blur does the most harm, and covering the eyes hurts more than covering the nose and mouth.</strong> Poor photos mostly end up as Unknown, not as the wrong person: strangers were accepted at most about {{ '%.2f' % (robustness.conditions | map(attribute="false_match_rate") | max * 100) }}% of the time.</p>
+      <div class="conditions">
+      {% for name in robustness.conditions | map(attribute="group") | unique %}
+        <table>
+          <caption>{{ name }}</caption>
+          <thead><tr><th scope="col">Photo</th><td></td><th scope="col">Recognized</th><th scope="col">No face found</th></tr></thead>
+          <tbody>
+          {% for row in robustness.conditions if row.group == name %}
+            <tr>
+              <th scope="row">{{ row.level }}</th>
+              <td class="bar"><svg width="100%" height="14" aria-hidden="true">
+                <rect class="track" width="100%" height="14" rx="4"/>
+                <rect class="value" width="{{ '%.1f' % (row.true_match_rate * 100) }}%" height="14" rx="4"/>
+                {% if row.true_match_rate > 0.03 %}<rect class="value" width="5" height="14"/>{% endif %}
+                <line x1="{{ '%.1f' % (robustness.clean.true_match_rate * 100) }}%" x2="{{ '%.1f' % (robustness.clean.true_match_rate * 100) }}%" y1="0" y2="14"/>
+              </svg></td>
+              <td><strong>{{ '%.0f' % (row.true_match_rate * 100) }}%</strong></td>
+              <td>{{ '%.0f' % (row.face_not_found_rate * 100) }}%</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endfor %}
+      </div>
+      <p class="note">The damage is simulated, so real sunglasses, masks and night photos will differ somewhat. Each figure could be off by up to 3 points by chance.</p>
+    </div>
+    {% endif %}
+  </section>
+</main>
+
+<template id="person-row">
+  <li class="person">
+    <div class="thumb" aria-hidden="true"></div>
+    <div class="detail">
+      <div class="line"><span class="who"></span><button type="button">Remove</button></div>
+      <p class="quiet count"></p>
+      <canvas class="print" aria-hidden="true"></canvas>
+    </div>
+  </li>
+</template>
+
+<template id="face-row">
+  <li class="face">
+    <canvas class="thumb" width="144" height="144" aria-hidden="true"></canvas>
+    <div class="detail">
+      <span class="tag"></span>
+      <div class="scale" aria-hidden="true"><span class="fill"></span><span class="need"></span></div>
+      <p class="quiet result"></p>
+      <canvas class="print pair" aria-hidden="true"></canvas>
+    </div>
+  </li>
+</template>
+</body>
+</html>
