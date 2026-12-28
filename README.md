@@ -2,6 +2,8 @@
 
 A web app that recognizes people from a webcam or a photo. Register a face with a name, and the app finds that person in new images. Anyone else is marked Unknown.
 
+**[Try the live demo](https://face-recognition-b9j9.onrender.com)** (the first visit can take about a minute while the free server wakes up)
+
 It is 99.35% accurate on Labeled Faces in the Wild (LFW), a public benchmark, and runs on an ordinary CPU.
 
 ## Run it
